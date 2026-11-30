@@ -153,7 +153,7 @@ small {
 }
 
 .button {
-  height: 2.5rem;
+  height: 2.75rem;
   padding: 0 var(--space-5);
   border: 0;
   border-radius: var(--radius-pill);
@@ -194,6 +194,13 @@ small {
 .text-button:hover {
   text-decoration: underline;
   text-underline-offset: 0.2em;
+}
+
+/* Under the answers: left-aligned, and tall enough to tap. */
+.text-button.back {
+  min-height: 2.75rem;
+  margin: var(--space-2) 0 0;
+  padding-inline: 0;
 }
 
 .empty {
@@ -374,6 +381,9 @@ small {
   right: var(--space-4);
   bottom: var(--space-4);
   z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
   height: 3rem;
   padding: 0 var(--space-5);
   border: 0;
@@ -485,28 +495,163 @@ small {
 
 /* --- the dashboard ---------------------------------------------------------------------- */
 
-.demo-note {
+/* The Ask strip: what the assistant is, and a way in, above everything else. */
+.ask-strip {
+  padding: var(--space-4) var(--space-5);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.ask-strip-head {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-2) var(--space-3);
-  padding: var(--space-3) var(--space-4);
-  border-radius: var(--radius-control);
-  background: var(--surface);
-  color: var(--text-2);
-  box-shadow: var(--shadow);
 }
 
-.demo-note strong {
-  color: var(--text);
+.ask-strip h2 {
+  font-size: var(--text-heading);
+  line-height: 1.4;
   font-weight: 600;
+  letter-spacing: -0.015em;
 }
 
-.demo-note a {
+/* The link takes a full-height tap without making the strip taller. */
+.ask-strip-head a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  margin-block: -0.625rem;
   margin-left: auto;
+  font-size: var(--text-small);
   font-weight: 600;
   text-decoration: none;
   white-space: nowrap;
+}
+
+.ask-strip p {
+  max-width: 46em;
+  margin-top: var(--space-1);
+  color: var(--text-2);
+}
+
+.ask-strip .ask-strip-pointer {
+  margin-top: var(--space-2);
+  color: var(--brand-text);
+  font-size: var(--text-small);
+  font-weight: 600;
+}
+
+.ask-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+}
+
+.ask-chips button {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 2.75rem;
+  padding: var(--space-1) var(--space-4);
+  border: 1px solid var(--line);
+  /* Half the height: a pill on one line, a rounded box when the question wraps. */
+  border-radius: 1.375rem;
+  background: var(--surface-2);
+  font-size: var(--text-small);
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+  transition: background var(--quick);
+}
+
+.ask-chips button:hover {
+  background: var(--brand-soft);
+}
+
+.ask-chips .ask-icon {
+  color: var(--brand-text);
+}
+
+.ask-icon {
+  flex: none;
+  width: 0.875rem;
+  height: 0.875rem;
+}
+
+/* The "i" beside a label, and the definition it opens on hover and on focus. */
+.tip {
+  position: relative;
+  display: inline-flex;
+  margin-left: 5px;
+}
+
+/* A small mark with a full-size tap area that takes no room in the line. */
+.tip-mark {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  margin: -0.9375rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--text-3);
+  cursor: help;
+}
+
+.tip-mark svg {
+  width: 0.875rem;
+  height: 0.875rem;
+}
+
+.tip-mark:hover,
+.tip[data-open="true"] .tip-mark {
+  color: var(--text);
+}
+
+.tip-mark:focus-visible {
+  outline-offset: -0.75rem;
+}
+
+.tip-body {
+  position: absolute;
+  top: calc(100% + var(--space-2));
+  /* 12px left of the mark's middle, moved further by the script where the screen ends. */
+  left: calc(-5px + var(--tip-shift, 0px));
+  z-index: 9;
+  width: min(15.625rem, 100vw - 1rem);
+  padding: 10px var(--space-3);
+  border-radius: var(--radius-control);
+  background: var(--tip-bg);
+  color: var(--tip-fg);
+  box-shadow: var(--tip-shadow);
+  font-size: var(--text-small);
+  font-weight: 400;
+  line-height: 1.45;
+  letter-spacing: 0;
+  text-align: left;
+  text-transform: none;
+  text-wrap: pretty;
+  white-space: normal;
+  cursor: default;
+  /* Out of the layout while closed, so it can never widen a narrow page. */
+  display: none;
+}
+
+.tip[data-open="true"] .tip-body {
+  display: block;
+  animation: tip-in var(--quick) both;
+}
+
+@keyframes tip-in {
+  from {
+    opacity: 0;
+    transform: translateY(-3px);
+  }
 }
 
 /* The numbers you can press. Two across on a phone, four from a tablet up. */
@@ -517,23 +662,54 @@ small {
   margin-top: var(--space-4);
 }
 
+/* A tile holds two controls side by side: the button that is the whole tile, and
+   the info mark laid over it beside the label. */
 .kpi {
   position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  padding: var(--space-4) var(--space-5);
-  border: 0;
+  display: grid;
   border-radius: var(--radius-card);
   background: var(--surface);
   box-shadow: var(--shadow);
-  text-align: left;
-  cursor: pointer;
   transition: box-shadow var(--quick), transform var(--quick);
 }
 
 .kpi:hover {
   transform: translateY(-1px);
+}
+
+/* An open definition lies over the tiles and the card that follow. */
+.kpi:hover,
+.kpi:focus-within {
+  z-index: 2;
+}
+
+.kpi-press {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: var(--space-4) var(--space-5) 0.875rem;
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+}
+
+.kpi-mark {
+  position: absolute;
+  top: var(--space-4);
+  left: var(--space-5);
+  display: flex;
+  align-items: center;
+  pointer-events: none;
+}
+
+.kpi-mark .kpi-label {
+  visibility: hidden;
+}
+
+.kpi-mark .tip {
+  pointer-events: auto;
 }
 
 .kpi-label {
@@ -560,12 +736,25 @@ small {
   color: var(--text-3);
 }
 
+/* The last line sits at the foot of every tile, however many lines are above it. */
+.kpi-hint {
+  margin-top: auto;
+  padding-top: var(--space-2);
+  font-size: var(--text-caption);
+  font-weight: 600;
+  color: var(--text-3);
+}
+
+.kpi[data-selected="true"] .kpi-hint {
+  color: var(--brand-text);
+}
+
 /* The chosen number is outlined, with a notch that points into the card it opens. */
-.kpi[aria-pressed="true"] {
+.kpi[data-selected="true"] {
   box-shadow: var(--ring), var(--shadow);
 }
 
-.kpi[aria-pressed="true"]::after {
+.kpi[data-selected="true"]::after {
   content: "";
   position: absolute;
   bottom: -8px;
@@ -621,6 +810,10 @@ small {
   line-height: 1.4;
   font-weight: 600;
   letter-spacing: -0.015em;
+}
+
+.card-head h2 .tip {
+  margin-left: 0;
 }
 
 .card-head p {
@@ -795,8 +988,22 @@ table.data {
   font-weight: 500;
 }
 
-/* A tool's name that asks the assistant about it. */
+/* A row that asks the assistant about its tool. The name is the button; a press
+   anywhere on the row does the same. */
+.tool-ask {
+  cursor: pointer;
+  transition: background var(--quick);
+}
+
+.tool-ask:hover,
+.tool-ask:focus-within {
+  background: var(--surface-2);
+}
+
 .ask-link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
   padding: 0;
   border: 0;
   background: transparent;
@@ -804,10 +1011,20 @@ table.data {
   cursor: pointer;
 }
 
-.ask-link:hover {
+/* Quiet until the row is hovered or focused. */
+.ask-cue {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  font-size: var(--text-caption);
+  font-weight: 500;
+  color: var(--text-3);
+  transition: color var(--quick);
+}
+
+.tool-ask:hover .ask-cue,
+.tool-ask:focus-within .ask-cue {
   color: var(--brand-text);
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
 }
 
 .data .num {
@@ -1373,7 +1590,7 @@ ol.how > li::before {
 .ask-row input {
   flex: 1;
   min-width: 0;
-  height: 2.5rem;
+  height: 2.75rem;
   padding: 0 var(--space-4);
   border: 0;
   border-radius: var(--radius-pill);
@@ -1397,6 +1614,7 @@ ol.how > li::before {
 
 @media (prefers-reduced-motion: reduce) {
   .arrive,
+  .tip[data-open="true"] .tip-body,
   .shell[data-ask="open"] .ask {
     animation: none;
   }
@@ -1404,6 +1622,9 @@ ol.how > li::before {
   .kpi,
   .bar,
   .suggestions button,
+  .ask-chips button,
+  .tool-ask,
+  .ask-cue,
   .sidebar li a {
     transition: none;
   }

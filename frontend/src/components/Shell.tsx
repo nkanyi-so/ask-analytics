@@ -8,6 +8,7 @@ import { switchLabel } from "@/lib/format";
 import { parseWindow, WINDOWS } from "@/lib/windows";
 
 import { AskContext } from "./ask-context";
+import { AskIcon } from "./AskIcon";
 import { AskPanel, type AskHandle } from "./AskPanel";
 import { ThemeToggle } from "./ThemeToggle";
 
@@ -70,6 +71,8 @@ export function Shell({ demoMode, children }: { demoMode: boolean | null; childr
   const docked = useDocked();
   // Laid over the page, the assistant is a dialog: the page behind it is out of reach.
   const overlay = ask === "open" && !docked;
+  // On screen at all: opened by hand, or docked because there is room and nobody closed it.
+  const showing = ask === "open" || (ask === "auto" && docked);
   const hasTabs = TABS.some((tab) => tab.path === pathname);
 
   const open = useCallback(() => {
@@ -83,6 +86,8 @@ export function Shell({ demoMode, children }: { demoMode: boolean | null; childr
   const bridge = useMemo(
     () => ({
       live: demoMode === false,
+      demo: demoMode,
+      showing,
       ask: (question: string) => {
         // Already showing when docked and never closed; otherwise open it.
         const showing = globalThis.matchMedia(DOCKED).matches;
@@ -93,7 +98,7 @@ export function Shell({ demoMode, children }: { demoMode: boolean | null; childr
         panel.current?.ask(question);
       },
     }),
-    [demoMode],
+    [demoMode, showing],
   );
 
   // Closing hands focus back to the launcher. It can only take focus once it is shown,
@@ -192,6 +197,7 @@ export function Shell({ demoMode, children }: { demoMode: boolean | null; childr
       <div className="scrim" onClick={close} aria-hidden="true" />
       <AskPanel demoMode={demoMode} opened={opened} modal={overlay} handle={panel} onClose={close} />
       <button className="launcher" type="button" ref={launcher} onClick={open}>
+        <AskIcon />
         Ask a question
       </button>
     </div>

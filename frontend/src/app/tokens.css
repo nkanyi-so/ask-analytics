@@ -1,5 +1,5 @@
 /* Every colour, size and space the interface uses, for both themes.
-   Light is the default; dark applies when the
+   Light is the default; dark (charcoal, not black) applies when the
    system asks for it, unless the reader has chosen a theme with the toggle. */
 
 :root {
@@ -42,6 +42,10 @@
   --shadow: 0 1px 2px rgb(0 0 0 / 4%), 0 4px 16px rgb(0 0 0 / 4%);
   --shadow-thumb: 0 1px 3px rgb(0 0 0 / 12%), 0 0 0 0.5px rgb(0 0 0 / 4%);
   --ring: 0 0 0 1.5px var(--brand);
+  /* A definition that opens beside an info mark: dark on light, and the reverse. */
+  --tip-bg: #1d1d1f;
+  --tip-fg: #f5f5f7;
+  --tip-shadow: 0 6px 24px rgb(0 0 0 / 18%);
   --blur: saturate(180%) blur(20px);
 
   /* Type */
@@ -86,30 +90,34 @@
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #000000;
+    --bg: #141416;
     --glass: rgb(28 28 30 / 72%);
-    --surface: #1c1c1e;
-    --surface-2: #232326;
-    --track: #2c2c2e;
+    --surface: #1e1e21;
+    --surface-2: #252528;
+    --track: #2e2e31;
     --thumb: #636366;
     --pill: rgb(255 255 255 / 8%);
     --grid: rgb(255 255 255 / 6%);
     --line: rgb(255 255 255 / 10%);
     --line-2: rgb(255 255 255 / 6%);
     --scrim: rgb(0 0 0 / 55%);
-    --text: #f5f5f7;
+    --text: #f2f2f4;
     --text-2: #aeaeb2;
     --text-3: #98989d;
-    --brand: #0a84ff;
-    --brand-soft: rgb(10 132 255 / 18%);
-    --brand-text: #409cff;
-    --bar-dim: rgb(10 132 255 / 32%);
-    --good: #30d158;
+    --brand: #3d8eea;
+    /* The design asked for #2b78d9; white text on it is 4.38:1, so it is a shade darker. */
+    --brand-solid: #2874d5;
+    --brand-soft: rgb(61 142 234 / 18%);
+    --brand-text: #6aa9f2;
+    --bar-dim: rgb(61 142 234 / 32%);
+    --good: #3ccf6a;
     --good-soft: rgb(48 209 88 / 16%);
-    --bad: #ff6961;
+    --bad: #ff7a72;
     --bad-soft: rgb(255 69 58 / 16%);
-    --shadow: 0 0 0 0 transparent;
+    --shadow: 0 0 0 1px rgb(255 255 255 / 5%);
     --shadow-thumb: 0 1px 3px rgb(0 0 0 / 30%);
+    --tip-bg: #3a3a3e;
+    --tip-fg: #f2f2f4;
   }
 }
 
@@ -120,28 +128,32 @@
 
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --bg: #000000;
+  --bg: #141416;
   --glass: rgb(28 28 30 / 72%);
-  --surface: #1c1c1e;
-  --surface-2: #232326;
-  --track: #2c2c2e;
+  --surface: #1e1e21;
+  --surface-2: #252528;
+  --track: #2e2e31;
   --thumb: #636366;
   --pill: rgb(255 255 255 / 8%);
   --grid: rgb(255 255 255 / 6%);
   --line: rgb(255 255 255 / 10%);
   --line-2: rgb(255 255 255 / 6%);
   --scrim: rgb(0 0 0 / 55%);
-  --text: #f5f5f7;
+  --text: #f2f2f4;
   --text-2: #aeaeb2;
   --text-3: #98989d;
-  --brand: #0a84ff;
-  --brand-soft: rgb(10 132 255 / 18%);
-  --brand-text: #409cff;
-  --bar-dim: rgb(10 132 255 / 32%);
-  --good: #30d158;
+  --brand: #3d8eea;
+  /* The design asked for #2b78d9; white text on it is 4.38:1, so it is a shade darker. */
+  --brand-solid: #2874d5;
+  --brand-soft: rgb(61 142 234 / 18%);
+  --brand-text: #6aa9f2;
+  --bar-dim: rgb(61 142 234 / 32%);
+  --good: #3ccf6a;
   --good-soft: rgb(48 209 88 / 16%);
-  --bad: #ff6961;
+  --bad: #ff7a72;
   --bad-soft: rgb(255 69 58 / 16%);
-  --shadow: 0 0 0 0 transparent;
+  --shadow: 0 0 0 1px rgb(255 255 255 / 5%);
   --shadow-thumb: 0 1px 3px rgb(0 0 0 / 30%);
+  --tip-bg: #3a3a3e;
+  --tip-fg: #f2f2f4;
 }
