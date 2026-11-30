@@ -14,9 +14,11 @@ export interface AskBridge {
   demo: Demo;
   /** Is the assistant on screen now, docked or laid over the page? */
   showing: boolean;
+  /** Does the assistant show a question and its answer, not the questions it starts with? */
+  answering: boolean;
 }
 
-export const AskContext = createContext<AskBridge>({ ask: () => {}, live: false, demo: null, showing: false });
+export const AskContext = createContext<AskBridge>({ ask: () => {}, live: false, demo: null, showing: false, answering: false });
 
 export function useAsk(): AskBridge {
   return useContext(AskContext);

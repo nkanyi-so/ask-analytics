@@ -68,13 +68,22 @@ try {
   await answer.getByText(/^Looked up /).waitFor();
   await answer.getByText("Recorded answer. No model was called.").waitFor();
   await answer.getByText(/^Request [0-9a-f]{12}$/).waitFor();
-  await strip.getByText("Pick a recorded question in the panel on the right.").waitFor();
+  // With an answer showing there is nothing to pick: the strip says where the answer is.
+  const pick = strip.getByText("Pick a recorded question in the panel on the right.");
+  const pointsAtAnswer = strip.getByText("The answer is in the panel on the right.", { exact: true });
+  await pointsAtAnswer.waitFor();
+  check((await pick.count()) === 0, "the strip still says to pick a question while an answer is showing");
   console.log("pass  a question in the strip opens the panel and is answered, with its lookup shown");
 
+  // The strip follows the panel: back at the questions it says to pick one, and not before.
   await page.getByRole("button", { name: "Back to the recorded questions" }).click();
   await page.getByRole("heading", { name: "Recorded questions · press one" }).waitFor();
+  await pick.waitFor();
+  check((await pointsAtAnswer.count()) === 0, "the strip points at an answer while the questions are showing");
   await page.getByRole("button", { name: "Back to the answers" }).click();
   await answer.getByText("How this was worked out").waitFor();
+  await pointsAtAnswer.waitFor();
+  check((await pick.count()) === 0, "the strip says to pick a question after going back to the answers");
   console.log("pass  the recorded questions can be reached again without losing the answer");
 
   await page.getByLabel("Ask about usage, people, clients or errors").fill(OUT_OF_SCOPE);
@@ -82,7 +91,30 @@ try {
   const refusal = page.locator(".entry").last();
   await refusal.getByText(REFUSAL, { exact: false }).waitFor();
   await refusal.getByText("No lookup ran. The assistant refuses rather than guesses.").waitFor();
+  await pointsAtAnswer.waitFor();
   console.log("pass  an out-of-scope question gets the fixed refusal");
+
+  // A phone: nothing scrolls sideways, and a definition opened low on the screen stays on it.
+  const phone = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  phone.setDefaultTimeout(30_000);
+  for (const path of ["/?window=7d", "/reliability?window=7d", "/about"]) {
+    await phone.goto(`${BASE}${path}`, { waitUntil: "networkidle" });
+    const spill = await phone.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    check(spill <= 0, `${path} scrolls sideways by ${spill}px at 390 wide`);
+  }
+  await phone.goto(`${BASE}/?window=7d`, { waitUntil: "networkidle" });
+  const low = phone.getByRole("button", { name: "What Errors counts" });
+  // Put the mark just above the bottom edge, where a definition opening downwards would be cut off.
+  await low.evaluate((mark) => scrollBy(0, mark.getBoundingClientRect().bottom - innerHeight + 24));
+  await low.focus();
+  const opened = phone.getByRole("tooltip").filter({ hasText: "across every tool" });
+  await opened.waitFor({ state: "visible" });
+  const box = await opened.boundingBox();
+  check(
+    box !== null && box.x >= 0 && box.y >= 0 && box.x + box.width <= 390 && box.y + box.height <= 844,
+    `a definition opened off the screen: ${JSON.stringify(box)}`,
+  );
+  console.log("pass  at 390 wide nothing scrolls sideways and a definition stays on screen");
 } finally {
   await browser.close();
 }

@@ -66,6 +66,8 @@ export function Shell({ demoMode, children }: { demoMode: boolean | null; childr
   const window = parseWindow(useSearchParams().get("window") ?? undefined);
   const [ask, setAsk] = useState<AskState>("auto");
   const [opened, setOpened] = useState(0);
+  // The panel says when an answer has taken the place of the questions it starts with.
+  const [answering, setAnswering] = useState(false);
   const panel = useRef<AskHandle>(null);
   const launcher = useRef<HTMLButtonElement>(null);
   const docked = useDocked();
@@ -88,6 +90,7 @@ export function Shell({ demoMode, children }: { demoMode: boolean | null; childr
       live: demoMode === false,
       demo: demoMode,
       showing,
+      answering,
       ask: (question: string) => {
         // Already showing when docked and never closed; otherwise open it.
         const showing = globalThis.matchMedia(DOCKED).matches;
@@ -98,7 +101,7 @@ export function Shell({ demoMode, children }: { demoMode: boolean | null; childr
         panel.current?.ask(question);
       },
     }),
-    [demoMode, showing],
+    [demoMode, showing, answering],
   );
 
   // Closing hands focus back to the launcher. It can only take focus once it is shown,
@@ -195,7 +198,7 @@ export function Shell({ demoMode, children }: { demoMode: boolean | null; childr
 
       {/* Only present when the panel lies over the page; a click on it closes the panel. */}
       <div className="scrim" onClick={close} aria-hidden="true" />
-      <AskPanel demoMode={demoMode} opened={opened} modal={overlay} handle={panel} onClose={close} />
+      <AskPanel demoMode={demoMode} opened={opened} modal={overlay} handle={panel} onClose={close} onAnswering={setAnswering} />
       <button className="launcher" type="button" ref={launcher} onClick={open}>
         <AskIcon />
         Ask a question
