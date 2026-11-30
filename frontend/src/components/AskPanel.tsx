@@ -302,6 +302,8 @@ interface AskPanelProps {
   modal: boolean;
   handle: Ref<AskHandle>;
   onClose: () => void;
+  /** Told each time the panel swaps between the questions it starts with (false) and the answers (true). */
+  onAnswering: (answering: boolean) => void;
 }
 
 /**
@@ -309,7 +311,7 @@ interface AskPanelProps {
  * It is a running list of separate questions, not a conversation: the backend answers
  * each question with no memory of the one before.
  */
-export function AskPanel({ demoMode, opened, modal, handle, onClose }: AskPanelProps): ReactNode {
+export function AskPanel({ demoMode, opened, modal, handle, onClose, onAnswering }: AskPanelProps): ReactNode {
   const [question, setQuestion] = useState("");
   const [entries, setEntries] = useState<Entry[]>([]);
   // Looking at the questions offered again, with the answers so far kept behind them.
@@ -320,6 +322,12 @@ export function AskPanel({ demoMode, opened, modal, handle, onClose }: AskPanelP
   const nextId = useRef(1);
   const busy = entries.some((entry) => entry.outcome.kind === "loading");
   const latest = entries.at(-1);
+
+  /** Show the questions offered (true) or the answers so far (false), and tell the frame which. */
+  function browse(next: boolean): void {
+    setBrowsing(next);
+    onAnswering(!next);
+  }
 
   useEffect(() => {
     if (opened > 0) field.current?.focus();
@@ -343,7 +351,7 @@ export function AskPanel({ demoMode, opened, modal, handle, onClose }: AskPanelP
     const id = nextId.current;
     nextId.current += 1;
     setQuestion("");
-    setBrowsing(false);
+    browse(false);
     setEntries((before) => [...before, { id, question: trimmed, outcome: { kind: "loading" } }]);
     await run(id, trimmed);
   }
@@ -433,7 +441,7 @@ export function AskPanel({ demoMode, opened, modal, handle, onClose }: AskPanelP
               </li>
             </ul>
             {entries.length > 0 ? (
-              <button className="text-button back" type="button" onClick={() => setBrowsing(false)}>
+              <button className="text-button back" type="button" onClick={() => browse(false)}>
                 Back to the answers
               </button>
             ) : null}
@@ -446,7 +454,7 @@ export function AskPanel({ demoMode, opened, modal, handle, onClose }: AskPanelP
               ))}
             </ol>
             {busy ? null : (
-              <button className="text-button back" type="button" onClick={() => setBrowsing(true)}>
+              <button className="text-button back" type="button" onClick={() => browse(true)}>
                 {backToQuestions(demoMode)}
               </button>
             )}

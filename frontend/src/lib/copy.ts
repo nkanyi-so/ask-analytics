@@ -18,8 +18,11 @@ export function stripLine(asOf: string): string {
 /**
  * Shown in the strip while the panel is open, in place of the questions. `toolsBelow`
  * is true when a table of tools is on the page and each row can ask (live mode only).
+ * `answering` is true once the panel shows a question and its answer instead of the
+ * questions it starts with: there is nothing left to pick, so the line says where to look.
  */
-export function stripPointer(demo: Demo, toolsBelow: boolean): string {
+export function stripPointer(demo: Demo, toolsBelow: boolean, answering: boolean): string {
+  if (answering) return "The answer is in the panel on the right.";
   if (demo === true) return "Pick a recorded question in the panel on the right.";
   return toolsBelow
     ? "Pick a question in the panel on the right, or press Ask beside any tool below."

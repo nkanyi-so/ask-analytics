@@ -181,7 +181,9 @@ small {
 
 .text-button {
   display: block;
-  margin: var(--space-3) auto var(--space-4);
+  /* Tall enough to tap. */
+  min-height: 2.75rem;
+  margin: var(--space-2) auto var(--space-3);
   padding: var(--space-2) var(--space-3);
   border: 0;
   background: transparent;
@@ -205,6 +207,52 @@ small {
 
 .empty {
   color: var(--text-2);
+}
+
+/* Small links and buttons keep their look and get a full-size tap area: an unseen box
+   that reaches past their edges, so a finger has 44px to land on. */
+.logo,
+.sidebar li a,
+.seg a,
+.tabs a,
+.ask-link,
+.sort {
+  position: relative;
+}
+
+.logo::after,
+.sidebar li a::after,
+.seg a::after,
+.tabs a::after,
+.ask-link::after,
+.sort::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.logo::after {
+  inset: -0.3125rem;
+}
+
+.sidebar li a::after {
+  inset-block: -0.25rem;
+}
+
+.seg a::after {
+  inset-block: -0.4375rem;
+}
+
+.tabs a::after {
+  top: -0.625rem;
+}
+
+.ask-link::after {
+  inset-block: -0.75rem;
+}
+
+.sort::after {
+  inset: -0.875rem -0.25rem;
 }
 
 .pad {
@@ -645,6 +693,12 @@ small {
 .tip[data-open="true"] .tip-body {
   display: block;
   animation: tip-in var(--quick) both;
+}
+
+/* No room under the mark: the script opens the definition above it instead. */
+.tip[data-side="above"] .tip-body {
+  top: auto;
+  bottom: calc(100% + var(--space-2));
 }
 
 @keyframes tip-in {
@@ -1143,6 +1197,27 @@ table.data {
     clip-path: inset(50%);
   }
 
+  /* The headings hold the sort buttons, which a keyboard still reaches. While one has
+     focus the headings come back as a row, so the focus is never somewhere unseen. */
+  .data thead:focus-within {
+    position: static;
+    display: block;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip-path: none;
+    background: var(--surface-2);
+  }
+
+  .data thead:focus-within th {
+    border: 0;
+    background: transparent;
+  }
+
+  .data thead:focus-within .sort {
+    min-height: 2.75rem;
+  }
+
   .data,
   .data tbody {
     display: block;
@@ -1195,6 +1270,11 @@ table.data {
     min-width: 0;
   }
 
+  /* A block cell has no gap to give: the label keeps its own space before the names. */
+  .data td.wide::before {
+    margin-right: var(--space-1);
+  }
+
   .data td.wide:empty {
     display: none;
   }
@@ -1209,6 +1289,14 @@ table.data {
   .axis {
     gap: var(--space-2);
   }
+}
+
+/* A link on a line of its own, tall enough to tap without making the line taller. */
+.lone-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  margin-block: -0.75rem;
 }
 
 /* --- the About view --------------------------------------------------------------------- */
