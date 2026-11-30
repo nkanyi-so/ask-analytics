@@ -204,6 +204,22 @@ const STATES = {
       await page.getByRole("button", { name: /^Active people/ }).click();
     },
   },
+  "25-definition-open": {
+    // An info mark with keyboard focus: its definition is open.
+    run: async (page) => {
+      await home(page);
+      await page.getByRole("button", { name: "What Errors counts" }).focus();
+      await page.getByRole("tooltip").filter({ hasText: "across every tool" }).waitFor({ state: "visible" });
+    },
+  },
+  "26-tool-row-focused": {
+    // Live mode only: in demo mode a tool row does not ask.
+    needs: "LIVE",
+    run: async (page) => {
+      await home(page);
+      await page.getByRole("button", { name: "Invoice generator", exact: true }).focus();
+    },
+  },
   "17-panel-closed": {
     run: async (page) => {
       await home(page);
