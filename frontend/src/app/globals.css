@@ -1168,8 +1168,19 @@ table.data {
 
 /* Two tables side by side only where each still has room for its columns. */
 @container (min-width: 50rem) {
+  /* The tools table has a chart column and an Ask cue, so it gets the larger share. */
   .pair {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  }
+
+  /* Where a name still has no room it wraps, so one table never runs under the other. */
+  .pair .data tbody th {
+    white-space: normal;
+  }
+
+  .pair .ask-link {
+    flex-wrap: wrap;
+    row-gap: 0;
   }
 
   .pair > * + * {

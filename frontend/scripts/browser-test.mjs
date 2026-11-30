@@ -94,6 +94,27 @@ try {
   await pointsAtAnswer.waitFor();
   console.log("pass  an out-of-scope question gets the fixed refusal");
 
+  // Side by side, the two tables behind Outputs each keep to their own half.
+  for (const width of [1440, 1366, 1100]) {
+    const wide = await browser.newPage({ viewport: { width, height: 1000 } });
+    wide.setDefaultTimeout(30_000);
+    await wide.goto(`${BASE}/?window=7d`, { waitUntil: "networkidle" });
+    const tables = await wide.locator("#kpi-detail .pair table").evaluateAll((all) =>
+      all.map((table) => {
+        const box = table.getBoundingClientRect();
+        return { left: box.left, right: box.right, top: box.top };
+      }),
+    );
+    check(tables.length === 2, "the Outputs card does not hold two tables");
+    const [tools, clients] = tables;
+    const edge = await wide.locator("#kpi-detail .pair").evaluate((pair) => pair.getBoundingClientRect().right);
+    // Stacked, the second starts under the first, and there is nothing to run into.
+    check(clients.top > tools.top || tools.right <= clients.left + 1, `at ${width} wide the tools table runs ${Math.round(tools.right - clients.left)}px under the clients table`);
+    check(clients.right <= edge + 1, `at ${width} wide the clients table runs out of its card`);
+    await wide.close();
+  }
+  console.log("pass  the two tables behind Outputs never overlap");
+
   // A phone: nothing scrolls sideways, and a definition opened low on the screen stays on it.
   const phone = await browser.newPage({ viewport: { width: 390, height: 844 } });
   phone.setDefaultTimeout(30_000);
