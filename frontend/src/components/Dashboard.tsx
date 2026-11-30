@@ -2,13 +2,17 @@
 
 import { useState, type ReactNode } from "react";
 
+import { DEFINITIONS, tileHint } from "@/lib/copy";
 import { beforeLabel, formatCount, formatDay, inWindow, versusLabel } from "@/lib/format";
 import type { OverviewResponse, RosterPerson } from "@/lib/types";
 import type { Window } from "@/lib/windows";
 
 import { useAsk } from "./ask-context";
+import { AskIcon } from "./AskIcon";
+import { AskStrip } from "./AskStrip";
 import { BarChart, Sparkline } from "./BarChart";
 import { ChangePill } from "./ChangePill";
+import { InfoTip } from "./InfoTip";
 import { PeopleTable } from "./PeopleTable";
 
 type Kpi = "active" | "outputs" | "errors" | "missing";
@@ -20,14 +24,51 @@ function questionAbout(tool: string, window: Window): string {
   return `How is the ${tool} doing ${inWindow(window)}?`;
 }
 
-/** A tool's name: a way into the assistant when a live model is connected, plain text when not. */
-function ToolName({ name, window }: { name: string; window: Window }): ReactNode {
+/**
+ * A table row about one tool. With a live model connected the whole row asks the
+ * assistant about that tool: the name is the button a keyboard and a screen reader
+ * reach, with a small "Ask" cue beside it, and a press anywhere on the row does the
+ * same. In demo mode it is a plain row, because a question written on the spot has
+ * no recorded answer.
+ */
+function ToolRow({ name, note, window, children }: { name: string; note?: string; window: Window; children: ReactNode }): ReactNode {
   const { ask, live } = useAsk();
-  if (!live) return <span className="cell-name">{name}</span>;
+  if (!live) {
+    return (
+      <tr role="row">
+        <th role="rowheader" scope="row">
+          <span className="cell-name">{name}</span>
+          {note ? <small>{note}</small> : null}
+        </th>
+        {children}
+      </tr>
+    );
+  }
+  const question = questionAbout(name, window);
   return (
-    <button className="cell-name ask-link" type="button" onClick={() => ask(questionAbout(name, window))} title="Ask the assistant about this tool">
-      {name}
-    </button>
+    <tr role="row" className="tool-ask" onClick={() => ask(question)}>
+      <th role="rowheader" scope="row">
+        <button
+          className="cell-name ask-link"
+          type="button"
+          title="Ask the assistant about this tool"
+          onClick={(event) => {
+            // The row would hear this press too, and ask twice.
+            event.stopPropagation();
+            ask(question);
+          }}
+        >
+          {name}
+          {/* For the eye: the button's title already says what it does. */}
+          <span className="ask-cue" aria-hidden="true">
+            <AskIcon />
+            Ask
+          </span>
+        </button>
+        {note ? <small>{note}</small> : null}
+      </th>
+      {children}
+    </tr>
   );
 }
 
@@ -72,10 +113,11 @@ export function Dashboard({ overview }: { overview: OverviewResponse }): ReactNo
   const clients = [...overview.activity_by_client].sort((a, b) => b.outputs - a.outputs);
   const failing = [...overview.usage_by_tool].sort((a, b) => b.errors - a.errors);
 
-  const cards: { id: Kpi; label: string; value: number; foot: ReactNode }[] = [
+  const cards: { id: Kpi; label: string; value: number; foot: ReactNode; meaning: string }[] = [
     {
       id: "active",
       label: "Active people",
+      meaning: DEFINITIONS.active,
       value: roster.active_count,
       foot: (
         <>
@@ -87,6 +129,7 @@ export function Dashboard({ overview }: { overview: OverviewResponse }): ReactNo
     {
       id: "outputs",
       label: "Outputs",
+      meaning: DEFINITIONS.outputs,
       value: trend.outputs,
       foot: (
         <>
@@ -98,6 +141,7 @@ export function Dashboard({ overview }: { overview: OverviewResponse }): ReactNo
     {
       id: "errors",
       label: "Errors",
+      meaning: DEFINITIONS.errors,
       value: trend.errors,
       foot: (
         <>
@@ -109,6 +153,7 @@ export function Dashboard({ overview }: { overview: OverviewResponse }): ReactNo
     {
       id: "missing",
       label: "Never showed up",
+      meaning: DEFINITIONS.missing,
       value: roster.never_showed_up_count,
       foot: <>of {formatCount(roster.invited_count)} invited</>,
     },
@@ -116,22 +161,37 @@ export function Dashboard({ overview }: { overview: OverviewResponse }): ReactNo
 
   return (
     <>
+      <AskStrip asOf={overview.as_of} toolsBelow={selected === "outputs" || selected === "errors"} />
+
       {/* Toggle buttons, not tabs: each is pressed or not, and Tab moves between them. */}
       <div className="kpis" role="group" aria-label="Key numbers. Press one to see what is behind it.">
         {cards.map((card) => (
-          <button
-            key={card.id}
-            className="kpi"
-            type="button"
-            id={`kpi-${card.id}`}
-            aria-pressed={selected === card.id}
-            aria-controls="kpi-detail"
-            onClick={() => setSelected(card.id)}
-          >
-            <span className="kpi-label">{card.label}</span>
-            <span className="kpi-value">{formatCount(card.value)}</span>
-            <span className="kpi-foot">{card.foot}</span>
-          </button>
+          // The info mark is a control of its own, so it sits beside the button, not inside it.
+          <div key={card.id} className="kpi" data-selected={selected === card.id}>
+            <button
+              className="kpi-press"
+              type="button"
+              id={`kpi-${card.id}`}
+              aria-pressed={selected === card.id}
+              aria-controls="kpi-detail"
+              onClick={() => setSelected(card.id)}
+            >
+              <span className="kpi-label">{card.label}</span>
+              <span className="kpi-value">{formatCount(card.value)}</span>
+              <span className="kpi-foot">{card.foot}</span>
+              {/* For the eye: the group's label and the pressed state already say this. */}
+              <span className="kpi-hint" aria-hidden="true">
+                {tileHint(selected === card.id)}
+              </span>
+            </button>
+            {/* A copy of the label that cannot be seen holds the mark's place beside the real one. */}
+            <span className="kpi-mark">
+              <span className="kpi-label" aria-hidden="true">
+                {card.label}
+              </span>
+              <InfoTip about={card.label}>{card.meaning}</InfoTip>
+            </span>
+          </div>
         ))}
       </div>
 
@@ -161,7 +221,10 @@ export function Dashboard({ overview }: { overview: OverviewResponse }): ReactNo
           <>
             <header className="card-head">
               <div>
-                <h2 id="kpi-detail-heading">Outputs</h2>
+                <h2>
+                  <span id="kpi-detail-heading">Outputs</span>
+                  <InfoTip about="Outputs">{DEFINITIONS.outputsChart}</InfoTip>
+                </h2>
                 <p>
                   Per {per}, {when}. An output is a tool doing its job once.
                 </p>
@@ -194,11 +257,7 @@ export function Dashboard({ overview }: { overview: OverviewResponse }): ReactNo
                 </thead>
                 <tbody role="rowgroup">
                   {tools.map((tool) => (
-                    <tr role="row" key={tool.tool_id}>
-                      <th role="rowheader" scope="row">
-                        <ToolName name={tool.tool_name} window={window} />
-                        <small>{tool.headline_event.replaceAll("_", " ")}</small>
-                      </th>
+                    <ToolRow key={tool.tool_id} name={tool.tool_name} note={tool.headline_event.replaceAll("_", " ")} window={window}>
                       <td role="cell" data-label={`Per ${per}`}>
                         <Sparkline
                           values={trend.buckets.map((bucket) => bucket.outputs_by_tool[tool.tool_id] ?? 0)}
@@ -211,7 +270,7 @@ export function Dashboard({ overview }: { overview: OverviewResponse }): ReactNo
                       <td role="cell" className="num" data-label="Change">
                         <ChangePill value={tool.headline_count_change} better="up" against={against} />
                       </td>
-                    </tr>
+                    </ToolRow>
                   ))}
                 </tbody>
               </table>
@@ -295,10 +354,7 @@ export function Dashboard({ overview }: { overview: OverviewResponse }): ReactNo
               </thead>
               <tbody role="rowgroup">
                 {failing.map((tool) => (
-                  <tr role="row" key={tool.tool_id}>
-                    <th role="rowheader" scope="row">
-                      <ToolName name={tool.tool_name} window={window} />
-                    </th>
+                  <ToolRow key={tool.tool_id} name={tool.tool_name} window={window}>
                     <td role="cell" className="num strong" data-label="Errors">
                       {formatCount(tool.errors)}
                     </td>
@@ -311,7 +367,7 @@ export function Dashboard({ overview }: { overview: OverviewResponse }): ReactNo
                     <td role="cell" className="num" data-label="Active">
                       {formatCount(tool.active_people)}
                     </td>
-                  </tr>
+                  </ToolRow>
                 ))}
               </tbody>
             </table>

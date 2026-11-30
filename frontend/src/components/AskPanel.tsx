@@ -3,6 +3,7 @@
 import { useEffect, useImperativeHandle, useRef, useState, type FormEvent, type ReactNode, type Ref } from "react";
 
 import { heroOf, numbersOf, segmentsOf, type Segment } from "@/lib/answer";
+import { backToQuestions, fieldHint, panelMode, questionsHeading } from "@/lib/copy";
 import { figuresIn, isLookup, LOOKUP_NAMES, shownFor, type EvidenceRow, type Shown } from "@/lib/evidence";
 import { beforeLabel, formatChange, formatCount, windowLabel } from "@/lib/format";
 import { REFUSED_QUESTION, SUGGESTED_QUESTIONS } from "@/lib/suggested";
@@ -311,6 +312,9 @@ interface AskPanelProps {
 export function AskPanel({ demoMode, opened, modal, handle, onClose }: AskPanelProps): ReactNode {
   const [question, setQuestion] = useState("");
   const [entries, setEntries] = useState<Entry[]>([]);
+  // Looking at the questions offered again, with the answers so far kept behind them.
+  const [browsing, setBrowsing] = useState(false);
+  const firstSuggestion = useRef<HTMLButtonElement>(null);
   const field = useRef<HTMLInputElement>(null);
   const transcript = useRef<HTMLDivElement>(null);
   const nextId = useRef(1);
@@ -339,6 +343,7 @@ export function AskPanel({ demoMode, opened, modal, handle, onClose }: AskPanelP
     const id = nextId.current;
     nextId.current += 1;
     setQuestion("");
+    setBrowsing(false);
     setEntries((before) => [...before, { id, question: trimmed, outcome: { kind: "loading" } }]);
     await run(id, trimmed);
   }
@@ -366,6 +371,11 @@ export function AskPanel({ demoMode, opened, modal, handle, onClose }: AskPanelP
     },
   }));
 
+  // The button that led here has left the page; hand focus to the first question.
+  useEffect(() => {
+    if (browsing) firstSuggestion.current?.focus();
+  }, [browsing]);
+
   function onSubmit(event: FormEvent<HTMLFormElement>): void {
     event.preventDefault();
     void submit(question);
@@ -385,9 +395,7 @@ export function AskPanel({ demoMode, opened, modal, handle, onClose }: AskPanelP
             {demoMode === null ? null : <span className={demoMode ? "pill" : "pill good"}>{demoMode ? "Demo" : "Live"}</span>}
           </h2>
           <p className="ask-mode">
-            {demoMode === true
-              ? "Demo mode: recorded answers, live model not connected."
-              : "It can look a number up. It cannot make one up."}
+            {panelMode(demoMode)}
           </p>
         </div>
         <button className="round-button" type="button" onClick={onClose} aria-label="Close the Ask panel">
@@ -398,19 +406,19 @@ export function AskPanel({ demoMode, opened, modal, handle, onClose }: AskPanelP
       </div>
 
       {/* A log, so a screen reader announces each answer as it arrives. */}
-      <div className="transcript" ref={transcript} role="log" aria-live="polite" tabIndex={entries.length > 0 ? 0 : -1} aria-label="Questions and answers">
-        {entries.length === 0 ? (
+      <div className="transcript" ref={transcript} role="log" aria-live="polite" tabIndex={entries.length > 0 && !browsing ? 0 : -1} aria-label="Questions and answers">
+        {entries.length === 0 || browsing ? (
           <div className="ask-empty">
             <p className="ask-pitch">An assistant that cannot make a number up.</p>
             <p>
               Ask in plain English. It can only look a number up, never work one out, and every
               answer shows which lookup ran and that the number was checked.
             </p>
-            <h3>Questions to try</h3>
+            <h3>{questionsHeading(demoMode)}</h3>
             <ul className="suggestions">
-              {SUGGESTED_QUESTIONS.map((suggestion) => (
+              {SUGGESTED_QUESTIONS.map((suggestion, index) => (
                 <li key={suggestion}>
-                  <button type="button" onClick={() => void submit(suggestion)}>
+                  <button type="button" ref={index === 0 ? firstSuggestion : undefined} onClick={() => void submit(suggestion)}>
                     {suggestion}
                   </button>
                 </li>
@@ -424,13 +432,25 @@ export function AskPanel({ demoMode, opened, modal, handle, onClose }: AskPanelP
                 </button>
               </li>
             </ul>
+            {entries.length > 0 ? (
+              <button className="text-button back" type="button" onClick={() => setBrowsing(false)}>
+                Back to the answers
+              </button>
+            ) : null}
           </div>
         ) : (
-          <ol className="entries">
-            {entries.map((entry) => (
-              <EntryView key={entry.id} entry={entry} onRetry={() => retry(entry)} />
-            ))}
-          </ol>
+          <>
+            <ol className="entries">
+              {entries.map((entry) => (
+                <EntryView key={entry.id} entry={entry} onRetry={() => retry(entry)} />
+              ))}
+            </ol>
+            {busy ? null : (
+              <button className="text-button back" type="button" onClick={() => setBrowsing(true)}>
+                {backToQuestions(demoMode)}
+              </button>
+            )}
+          </>
         )}
       </div>
 
@@ -459,7 +479,7 @@ export function AskPanel({ demoMode, opened, modal, handle, onClose }: AskPanelP
         <p className="ask-hint" id="ask-hint">
           {question.length >= MAX_LENGTH
             ? `A question can be ${MAX_LENGTH} characters at most.`
-            : "Each question stands alone. Covers today, the last 7 days or the last 30 days."}
+            : fieldHint(demoMode)}
         </p>
       </form>
     </aside>
