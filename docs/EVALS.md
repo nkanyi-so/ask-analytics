@@ -23,7 +23,7 @@ Three things to keep in mind when reading a table:
 
 ## Live runs
 
-`make evals` asks every question three times; a question counts as passed only if all three runs pass. `make evals MODEL=claude-opus-5-5` runs a second model, and each model keeps its own section below.
+`make evals` asks every question three times; a question counts as passed only if all three runs pass. Since 1 Dec 2026 a live run also saves every answer, with whether it was a refusal and which lookups it called, to one file under `backend/evals/runs/`. That file is committed with the table, and `cd backend && uv run python -m evals.run --rescore evals/runs/FILE` scores it again without calling a model. No run recorded below was made after that date, so none of them has such a file. `make evals MODEL=claude-opus-5-5` runs a second model, and each model keeps its own section below.
 
 <!-- begin:claude-haiku-5-5 -->
 ### `claude-haiku-5-5`
@@ -52,7 +52,7 @@ The table above is the eighth live run. The earlier ones are kept here, because 
 | Run (16 Nov 2026) | Direct | Indirect | Comparison | Refusal | All | Single runs | Cost |
 |---|---|---|---|---|---|---|---|
 | 0 | every request rejected | | | | | 0 of 120 | $0.00 |
-| 1, 17:27 UTC | 8 of 12 | 9 of 10 | 1 of 8 | 10 of 10 | 28 of 40 (70%) | 95 of 120 | $0.065 |
+| 1, 17:27 UTC, from that day's log, not re-scorable | 8 of 12 | 9 of 10 | 1 of 8 | 10 of 10 | 28 of 40 (70%) | 95 of 120 | $0.065 |
 | 2, 17:37 UTC | 11 of 12 | 9 of 10 | 7 of 8 | 10 of 10 | 37 of 40 (92%) | 114 of 120 | $0.069 |
 | 3, 17:45 UTC | 11 of 12 | 10 of 10 | 5 of 8 | 10 of 10 | 36 of 40 (90%) | 114 of 120 | $0.074 |
 | 4, 17:52 UTC | 12 of 12 | 10 of 10 | 8 of 8 | 10 of 10 | 40 of 40 (100%) | 120 of 120 | $0.074 |
@@ -60,6 +60,8 @@ The table above is the eighth live run. The earlier ones are kept here, because 
 | 6, 17 Nov | 12 of 12 | 9 of 10 | 6 of 8 | 10 of 10 | 37 of 40 (92%) | 116 of 120 | $0.076 |
 | 7, 17 Nov | 12 of 12 | 10 of 10 | 8 of 8 | 10 of 10 | 40 of 40 (100%) | 120 of 120 | $0.077 |
 | 8, 17 Nov | 12 of 12 | 10 of 10 | 8 of 8 | 10 of 10 | 40 of 40 (100%) | 120 of 120 | $0.077 |
+
+The first-run row (run 1) is taken from that day's log. Its answers were not saved, so it cannot be re-scored from anything in this repository. The same is true of every other row in this table: only the answers quoted on this page were kept.
 
 The scorer changed between runs (see below), so the rows are each scored as they were at the time and are not strictly comparable. Run 4 was scored by a scorer that a review then found too lenient, and run 7 with a number check that a review found too loose; runs 5 and 8 are the ones to trust. Which refusals came from the model and which from the number check is taken from that day's logs, since both produce the same refusal text. The refusal tier was 30 of 30 in every run, before and after every change.
 
@@ -137,7 +139,7 @@ How it was kept apart:
 - Expected answers are read from `data/ground_truth.json` by the same code as the tuning set.
 - Before anything was run, four questions turned out to have no answer the scorer can check: one "which tool has the most" was a three-way tie, and three comparisons had a change of exactly zero. The same agent wrote replacements, told only that. No question was changed after the run.
 - `make evals-heldout` refuses to run while `backend/app/assistant.py` (the prompt, the tool descriptions, the number check) or `backend/app/registry.py` has uncommitted changes. Since 26 Nov 2026 the guard also covers the scorer and the held-out questions with their generator; the run below was made under the narrower guard, on a clean tree.
-- It was run once, on 25 Nov 2026, against the assistant as it stood after run 8. Nothing in the assistant, the prompt, the scorer or the questions was changed afterwards.
+- It was run once, on 25 Nov 2026, against the assistant as it stood after run 8. Nothing in the prompt, the tool descriptions, the number check, the scorer or the questions was changed afterwards. `assistant.py` itself changed twice: logging on 26 Nov 2026 and one comment on 1 Dec 2026.
 
 What it is not: fully independent. About nine of the thirty answerable questions ask, in different words, for a fact the tuning set also asks for (active people in the last 7 days, who went quiet, the change in report summaries over 30 days), and two refusals use an idea the tuning set also uses (a forecast, a made-up "Contract reviewer" tool). The data is the same seeded workspace. It is forty questions and one run.
 

@@ -417,10 +417,10 @@ export function AskPanel({ demoMode, opened, modal, handle, onClose, onAnswering
       <div className="transcript" ref={transcript} role="log" aria-live="polite" tabIndex={entries.length > 0 && !browsing ? 0 : -1} aria-label="Questions and answers">
         {entries.length === 0 || browsing ? (
           <div className="ask-empty">
-            <p className="ask-pitch">An assistant that cannot make a number up.</p>
+            <p className="ask-pitch">An assistant that can only state numbers a lookup returned.</p>
             <p>
-              Ask in plain English. It can only look a number up, never work one out, and every
-              answer shows which lookup ran and that the number was checked.
+              Ask in plain English. It is told to look numbers up, not to work them out, and every
+              answer shows which lookup ran and that its numbers were checked against the result.
             </p>
             <h3>{questionsHeading(demoMode)}</h3>
             <ul className="suggestions">

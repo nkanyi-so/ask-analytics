@@ -11,8 +11,8 @@ export default function AboutPage(): ReactNode {
     <main className="view">
       <h1 className="visually-hidden">About this demo</h1>
       <p className="lede">
-        A rebuild, on made-up data, of usage reporting I built for a client&apos;s internal platform. The
-        tools, the people and every number here are invented. The method is the real one.
+        Inspired by work I did for a client. This is an independent rebuild on made-up data: it contains
+        no client code and no client data. The tools, the people and every number here are invented.
       </p>
 
       <section className="card prose-card" aria-labelledby="problem">
@@ -30,7 +30,7 @@ export default function AboutPage(): ReactNode {
       </section>
 
       <section className="card prose-card" aria-labelledby="honest">
-        <h2 id="honest">Why the assistant cannot make a number up</h2>
+        <h2 id="honest">Why every number has to come from a lookup</h2>
         <p>
           Language models are fluent and will state a figure with confidence whether or not it is true. So
           this one is never asked for a figure. It is asked to choose.
@@ -42,11 +42,14 @@ export default function AboutPage(): ReactNode {
           </li>
           <li>
             <strong>The code does every sum.</strong> The lookup counts, and works out the change from the
-            period before. The model never adds or subtracts.
+            period before. The model is told not to calculate, and a number it works out itself fails
+            the check in step 3.
           </li>
           <li>
             <strong>Every number in the answer is checked.</strong> If the answer contains a number that
-            was not in a lookup result, it is thrown away and replaced with a refusal.
+            was not in a lookup result, it is thrown away and replaced with a refusal. The check does
+            not read which fact a number belongs to, so a real number attached to the wrong fact or the
+            wrong time range passes.
           </li>
           <li>
             <strong>No lookup, no answer.</strong> A question the data cannot answer, such as a forecast, is
@@ -110,7 +113,10 @@ export default function AboutPage(): ReactNode {
           The early runs found real faults: the model was never told which tools exist, so it refused fair
           questions, and it wrote &ldquo;Three people&rdquo; where the check expected a 3. Each fault and
           its fix is written up in the repository. The later score is partly fitted to these forty
-          questions, since they are what the fixes were tested on.
+          questions, since they are what the fixes were tested on. The last row is forty more questions the
+          fixes were not tested on, run once. About 9 of its 30 answerable questions ask for a fact the
+          first forty also ask for. In one of its failures a trick question got real figures, not a
+          refusal, in 1 of 3 runs.
         </p>
       </section>
 

@@ -1,5 +1,6 @@
 // Reading an answer for display. Nothing here computes a number: it finds the numbers
-// the answer already contains, so the page can make one the hero and mark the rest.
+// the answer already contains, so the page can mark them, and make the number the hero
+// when the answer states exactly one.
 
 /** A stretch of the answer: plain words, or one number as it was written. */
 export interface Segment {
@@ -58,9 +59,18 @@ export function segmentsOf(answer: string): Segment[] {
   return segments;
 }
 
-/** The first number the answer states, as written. `null` when it states none. */
+/**
+ * The number to show large above the answer, as written. Only when the answer states
+ * exactly one number: then it cannot be the wrong one. `null` when it states none or
+ * several, and the page shows the answer in words alone.
+ *
+ * A comparison states the figure now, the figure before and the change, in whatever
+ * order the model words them, and a reply that declines can still quote figures.
+ * Nothing here knows which number the question asked for, so it does not pick.
+ */
 export function heroOf(segments: Segment[]): string | null {
-  return segments.find((segment) => segment.value !== undefined)?.text ?? null;
+  const stated = segments.filter((segment) => segment.value !== undefined);
+  return stated.length === 1 ? stated[0].text : null;
 }
 
 /** Every number the answer states. */
