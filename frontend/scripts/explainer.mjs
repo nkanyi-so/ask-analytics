@@ -22,7 +22,7 @@ const FIELD = "Ask about usage, people, clients or errors";
 // The last line quotes the eval result. Keep it in step with docs/EVALS.md.
 const OUTRO =
   process.env.OUTRO ??
-  "And the About page shows how it is tested. Forty questions with known right answers, asked of the real model. It scored seventy percent the first time, and one hundred after the faults it found were fixed. A number you can trust, and an assistant that cannot invent one.";
+  "And the About page shows how it is tested. Forty questions with known right answers, asked of the real model. It scored seventy percent the first time, and one hundred after the faults it found were fixed. On forty more questions it had not been fixed against, it scored ninety.";
 
 const pause = (ms) => new Promise((done) => setTimeout(done, ms));
 
@@ -83,8 +83,8 @@ const SCENES = [
   },
   {
     // Spelt out for the voice; the caption shows it as written.
-    show: "On the right is an assistant you can ask in plain English. AI models are known for making numbers up. This one cannot.",
-    say: "On the right is an assistant you can ask in plain English. A I models are known for making numbers up. This one cannot.",
+    show: "On the right is an assistant you can ask in plain English. AI models are known for making numbers up. This one can only state a number that a lookup returned.",
+    say: "On the right is an assistant you can ask in plain English. A I models are known for making numbers up. This one can only state a number that a lookup returned.",
     act: async (page) => {
       await page.evaluate(() => window.scrollTo({ top: 0, behavior: "smooth" }));
       await point(page, ".ask-pitch");
@@ -104,7 +104,7 @@ const SCENES = [
     act: (page) => point(page, ".hero-number"),
   },
   {
-    say: "It cannot do sums, and it never sees the raw data. It can only pick one of five fixed lookups. The code runs the lookup, and then checks every number in the answer against what came back.",
+    say: "It is told not to do sums, and it never sees the raw data. It can only pick one of five fixed lookups. The code runs the lookup, and then checks every number in the answer against what came back.",
     act: (page) => point(page, ".steps"),
   },
   {

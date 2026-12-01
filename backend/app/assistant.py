@@ -1,5 +1,5 @@
 """The assistant: the model picks a lookup and a window, the backend runs it, the model
-words the answer. The model never does arithmetic and never sees raw events.
+words the answer. The model is told not to do arithmetic and never sees raw events.
 
 Three things are enforced in code rather than hoped for in the prompt:
 

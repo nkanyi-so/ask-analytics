@@ -17,7 +17,7 @@ const NOT_DEMO: Demo[] = [false, null];
 describe("the strip", () => {
   it("names the last day of the data as the API gave it", () => {
     expect(stripLine("2026-10-30")).toBe(
-      "The assistant cannot invent a number. It can only look one up, and every answer shows which lookup ran. The data is made up and runs to 30 Oct 2026.",
+      "Every number in an answer has to come from a lookup, and every answer shows which lookup ran. The data is made up and runs to 30 Oct 2026.",
     );
   });
 
@@ -63,7 +63,7 @@ describe("the panel", () => {
   });
 
   it("keeps the wording it had when a live model is connected", () => {
-    expect(panelMode(false)).toBe("It can look a number up. It cannot make one up.");
+    expect(panelMode(false)).toBe("Every number in an answer has to come from a lookup.");
     expect(questionsHeading(false)).toBe("Questions to try");
     expect(fieldHint(false)).toBe("Each question stands alone. Covers today, the last 7 days or the last 30 days.");
   });

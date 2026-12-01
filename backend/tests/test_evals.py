@@ -282,3 +282,80 @@ def test_the_heldout_set_has_no_recorded_answers() -> None:
     assert not any(
         normalise_question(q["question"]) in fixtures for q in run.load_questions(heldout=True)
     )
+
+
+# --- a run's answers are kept, so its score can be checked again -------------------------
+
+
+def test_a_run_file_holds_every_answer_and_rescores_to_the_same_table(
+    database: Database, tmp_path: Any
+) -> None:
+    client = FixtureClient(load_fixtures(build.EVALS_DIR / "fixtures.json"))
+    outcomes = run.run(client, Lookups(database, TTLCache()), runs=2)
+
+    path = run.write_run_file("fixture", outcomes, 2, directory=tmp_path)
+    record = json.loads(path.read_text())
+
+    assert record["set"] == "tuning"
+    assert record["runs_per_question"] == 2
+    assert len(record["questions"]) == 40
+    assert all(len(entry["runs"]) == 2 for entry in record["questions"])
+    first = record["questions"][0]
+    assert first["question"] == QUESTIONS[0]["question"]
+    assert first["runs"][0]["answer"] == outcomes[0].answers[0]
+    assert first["runs"][0]["lookups"], "an answered question records the lookups it called"
+    again = run.rescore(path)
+    assert run.table(again, runs=2) == run.table(outcomes, runs=2)
+    assert run.changed_since_saved(path, again) == []
+
+
+def test_rescoring_reports_a_run_that_no_longer_scores_as_saved(tmp_path: Any) -> None:
+    question = {
+        "id": "c01",
+        "tier": "comparison",
+        "refuse": False,
+        "question": "q",
+        "expect": {"numbers": [41], "texts": [], "direction": "down"},
+    }
+    # Saved as a pass, but the answer says "up": today's scorer fails it.
+    wrong = run.Outcome(question, ("Invoices are up by 41.",), (True,), 0.0, (False,), ((),))
+    path = run.write_run_file("m", [wrong], 1, heldout=True, directory=tmp_path)
+
+    assert "-heldout-m.json" in path.name
+    assert run.changed_since_saved(path, run.rescore(path)) == ["c01 run 1"]
+
+
+def test_an_outage_is_saved_as_a_failed_run_with_no_lookups(
+    database: Database, tmp_path: Any
+) -> None:
+    from app.llm import ModelUnavailable
+
+    class DownClient:
+        model = "claude-haiku-5-5"
+
+        def cannot_answer(self, question: str) -> str | None:
+            return None
+
+        def complete(self, system: str, tools: list[Any], messages: list[Any]) -> Any:
+            raise ModelUnavailable("APITimeoutError")
+
+    outcomes = run.run(DownClient(), Lookups(database, TTLCache()), runs=1)
+    record = json.loads(run.write_run_file("m", outcomes, 1, directory=tmp_path).read_text())
+
+    assert record["questions"][0]["runs"] == [
+        {
+            "answer": "<model unavailable: APITimeoutError>",
+            "refused": False,
+            "lookups": [],
+            "passed": False,
+        }
+    ]
+
+
+def test_fixture_mode_writes_no_run_file(monkeypatch: pytest.MonkeyPatch, tmp_path: Any) -> None:
+    # `make check` must leave the tree clean: only a live run saves its answers.
+    monkeypatch.setattr(run, "RUNS_DIR", tmp_path / "runs")
+    monkeypatch.setattr("sys.argv", ["evals.run"])
+
+    assert run.main() == 0
+    assert not (tmp_path / "runs").exists()

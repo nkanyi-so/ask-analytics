@@ -12,7 +12,7 @@ export const STRIP_HEADING = "Ask this dashboard a question.";
 
 /** The strip's one line. `asOf` is the API's own last day of data. */
 export function stripLine(asOf: string): string {
-  return `The assistant cannot invent a number. It can only look one up, and every answer shows which lookup ran. The data is made up and runs to ${formatDay(asOf)}.`;
+  return `Every number in an answer has to come from a lookup, and every answer shows which lookup ran. The data is made up and runs to ${formatDay(asOf)}.`;
 }
 
 /**
@@ -33,7 +33,7 @@ export function stripPointer(demo: Demo, toolsBelow: boolean, answering: boolean
 export function panelMode(demo: Demo): string {
   return demo === true
     ? "Demo mode. The questions below have recorded answers. A question with no recording gets a “no recording” reply."
-    : "It can look a number up. It cannot make one up.";
+    : "Every number in an answer has to come from a lookup.";
 }
 
 /** The heading over the questions offered. */
