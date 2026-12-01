@@ -1,9 +1,11 @@
 "use client";
 
+import Image from "next/image";
 import Link, { useLinkStatus } from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 
+import mark from "@/app/icon.svg";
 import { switchLabel } from "@/lib/format";
 import { parseWindow, WINDOWS } from "@/lib/windows";
 
@@ -138,9 +140,8 @@ export function Shell({ demoMode, children }: { demoMode: boolean | null; childr
     <div className="shell" data-ask={ask}>
       <nav className="sidebar" aria-label="Sections" inert={overlay}>
         <Link className="logo" href={`/?window=${window}`} aria-label="ask-analytics, home">
-          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-            <path d="M5 13l4.5 4.5L19 7" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
+          {/* The whole tile, drawn once in app/icon.svg; the link carries the name. */}
+          <Image src={mark} alt="" width={34} height={34} loading="eager" />
         </Link>
         <ul>
           {SECTIONS.map((section) => (
