@@ -47,7 +47,7 @@ None.
 
 The table above is the eighth live run. The earlier ones are kept here, because the failures are the useful part. Each run asked all 40 questions three times; "passed" means right on all three.
 
-**Read the 100% with care.** The fixes below were made while looking at this same set of questions, so the last run is partly fitted to it. It shows that every failure found was understood and fixed. It does not show how the assistant does on questions it has not seen. The next step is a second set of questions, written before looking at any answers and never used for tuning.
+**Read the 100% with care.** The fixes below were made while looking at this same set of questions, so the last run is partly fitted to it. It shows that every failure found was understood and fixed. It does not show how the assistant does on questions it has not seen. A second set of questions, never used for tuning, was run on 25 November and is reported under "Held-out set" below.
 
 | Run (16 Nov 2026) | Direct | Indirect | Comparison | Refusal | All | Single runs | Cost |
 |---|---|---|---|---|---|---|---|
