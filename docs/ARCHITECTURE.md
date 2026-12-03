@@ -44,7 +44,12 @@ backend/
     summary.py       the Monday summary as HTML
   tests/
   evals/
+    build.py         writes questions.json and fixtures.json from ground truth
     questions.json   generated from ground truth (30 answerable, 10 refusals)
+    fixtures.json    the lookup call a model should make for each question, for fixture mode
+    heldout.py       writes questions_heldout.json: forty more questions, never used for tuning
+    questions_heldout.json
+    scoring.py       exact match on the number, no AI judge
     run.py           fixture mode and live mode, writes docs/EVALS.md
 scripts/seed.py
 data/                generated; events.jsonl and ground_truth.json are tracked

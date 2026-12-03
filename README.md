@@ -1,5 +1,7 @@
 # ask-analytics
 
+[![CI](https://github.com/nkanyi-so/ask-analytics/actions/workflows/ci.yml/badge.svg)](https://github.com/nkanyi-so/ask-analytics/actions/workflows/ci.yml)
+
 A usage dashboard for a company's internal tools, with an assistant that answers questions about it in plain English and can only answer with numbers the dashboard can derive.
 
 **Live demo:** https://ask-analytics-five.vercel.app. Inspired by work I did for a client. This is an independent rebuild on made-up data: it contains no client code and no client data. The workspace is synthetic: eight tools and forty people over sixty days.
@@ -8,7 +10,7 @@ A usage dashboard for a company's internal tools, with an assistant that answers
 
 ## The point
 
-At that client there was no way to answer 'who is actually using what?'. A few earlier attempts had tracked one or two metrics in Mixpanel, but the tracking was unreliable and none of it was ever shown inside the platform itself. Nothing measured who logged in at all, so people who had been invited and never showed up appeared nowhere. The request came from the CEO. The platform's tools touched every part of the business, and he needed real numbers, not anecdotes about what people weren't using, to judge whether the platform was paying for itself.
+The question this answers is 'who is actually using what?'. An internal platform's tools can touch every part of a business while nobody can say which of them are used, by whom, or who was invited and never showed up. A dashboard answers that only if the usage numbers sit inside the platform itself, count the people who never logged in, and can be questioned without learning a query language.
 
 Every number comes from a lookup: a function that runs one SQL group-by over the events. There are five (usage by tool, activity by person, activity by client, errors seen, and the roster of who was invited), and each takes a window: today, the last 7 days or the last 30 days. The model is told not to calculate and never sees a raw event. It picks a lookup and a window and words the answer. Code then checks that every number in the answer is a number in a lookup result from that same question, and replaces the answer with a refusal if not. So a number the model works out itself fails the check. It sometimes does work one out, and [docs/EVALS.md](docs/EVALS.md) records the cases.
 
@@ -51,7 +53,7 @@ Forty questions in four tiers: direct (the wording names the measure and the win
 | Live, held-out | `claude-haiku-5-5` | 25 Nov 2026 | 11 of 12 | 9 of 10 | 7 of 8 | 9 of 10 |
 
 - **Fixture.** The model is played from a script, in `make check`. It cannot show whether a model picks the right lookup.
-- **Live, first run.** Taken from that day's log. The answers were not saved, so this row cannot be re-scored. Since 1 Dec 2026 a live run saves every answer to `backend/evals/runs/`, and `python -m evals.run --rescore FILE` scores a saved run again.
+- **Live, first run.** Taken from that day's log. The answers were not saved, so this row cannot be re-scored. Since 1 Dec 2026 a live run saves every answer to `backend/evals/runs/`, and `python -m evals.run --rescore FILE` scores a saved run again. No live run has been made since that date, so that folder is not in the repository yet, and no row in this table can be re-scored from it.
 - **Live, latest run.** The eighth run, after six rounds of fixes. Two reviews of those fixes, after runs 4 and 7, found checks that had been loosened too far, and they were tightened before the next run. The row is partly fitted to these forty questions, since they are what the fixes were tested on.
 - **Live, held-out.** Forty more questions, written by a separate agent that saw only the lookup descriptions and the tool and people names. Run once, with nothing tuned on the result: 36 passed. In two failures the number check replaced a correct answer because the model added a count of its own; in one the scorer marked a correct answer wrong; in one a trick question got real figures, not a refusal. In none did a number absent from the lookups reach a reader.
 
@@ -82,7 +84,7 @@ Open http://localhost:3000. With no `ANTHROPIC_API_KEY` the Ask box runs in demo
 
 ## How it was built
 
-Built with AI assistance (Claude Code) under checks I set: a plan reviewed before any code, tests first on the core logic, `make check` and CI with a secret scan on every pull request, and an independent review of each phase's diff. The full build record is kept at the [`build-log` tag](https://github.com/nkanyi-so/ask-analytics/tree/build-log).
+Built with AI assistance (Claude Code) under checks I set: a plan reviewed before any code, tests first on the core logic, `make check` and CI with a secret scan on every pull request, and a review of each phase's diff by a separate AI reviewer that had not written it. The full build record is kept at the [`build-log` tag](https://github.com/nkanyi-so/ask-analytics/tree/build-log).
 
 ## Next
 
