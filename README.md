@@ -84,7 +84,7 @@ Open http://localhost:3000. With no `ANTHROPIC_API_KEY` the Ask box runs in demo
 
 ## How it was built
 
-Built with AI assistance (Claude Code) under checks I set: a plan reviewed before any code, tests first on the core logic, `make check` and CI with a secret scan on every pull request, and a review of each phase's diff by a separate AI reviewer that had not written it. The full build record is kept at the [`build-log` tag](https://github.com/nkanyi-so/ask-analytics/tree/build-log).
+Built with AI assistance (Claude Code) under checks I set: a plan reviewed before any code, tests first on the core logic, `make check` and CI with a secret scan on every pull request, and a review of each phase's diff by a separate AI reviewer that had not written it.
 
 ## Next
 
